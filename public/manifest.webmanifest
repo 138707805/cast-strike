@@ -1,0 +1,19 @@
+{
+  "name": "캐스트 스트라이크",
+  "short_name": "캐스트 스트라이크",
+  "description": "앵글러를 누르면 스킬이 터지는 한 손 낚시 액션 게임",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0a3a6b",
+  "background_color": "#0a2f5c",
+  "categories": ["games"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
