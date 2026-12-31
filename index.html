@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>캐스트 스트라이크</title>
+  <meta name="description" content="바다 위에서 던지고 물속에서 겨루는 3D 스킬 낚시 액션">
+  <meta name="theme-color" content="#071426">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<canvas id="scene" data-testid="game-canvas" aria-hidden="true"></canvas>
+
+<div id="app" data-testid="app" data-screen="title" data-view="title">
+  <div class="edge" id="edge" aria-hidden="true"></div>
+  <div class="skill-fx" id="skill-fx" data-testid="skill-fx" aria-hidden="true" hidden><i></i></div>
+
+  <header class="topbar">
+    <button type="button" class="icon-btn" id="btn-back" data-testid="btn-back" aria-label="뒤로" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 class="topbar-title" id="topbar-title"></h1>
+    <span class="gold-pill" id="gold-pill"><i class="coin" aria-hidden="true"></i><b id="gold">0</b><span class="sr">골드</span></span>
+    <button type="button" class="icon-btn" id="btn-mute" data-testid="btn-mute" aria-labelledby="mute-label">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.500v5h3.500L12 18V6L7.500 9.500z"/><path class="on" d="M15.500 9a4.500 4.500 0 010 6M18 6.500a8 8 0 010 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
+      <span id="mute-label">소리 끄기</span>
+    </button>
+  </header>
+
+  <section class="screen title" id="screen-title" data-testid="screen-title">
+    <div class="logo" role="img" aria-label="캐스트 스트라이크">
+      <svg viewBox="0 0 400 214" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".48" stop-color="#dff8ff"/><stop offset=".5" stop-color="#7fe6ff"/><stop offset="1" stop-color="#1fb4e8"/></linearGradient>
+          <linearGradient id="lg-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".48" stop-color="#ffe89a"/><stop offset=".5" stop-color="#ffcf4a"/><stop offset="1" stop-color="#ff8f2e"/></linearGradient>
+          <linearGradient id="lg-c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3fe0ff" stop-opacity="0"/><stop offset=".35" stop-color="#3fe0ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+        </defs>
+        <path d="M14 196C96 214 250 204 338 120c26-25 40-56 40-82" fill="none" stroke="url(#lg-c)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M378 38c0-14-20-15-20-1 0 9 11 12 16 6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M338 120l22-3-9 20z" fill="#ffcf4a"/>
+        <g transform="skewX(-10)">
+          <text class="logo-a" x="62" y="92" textLength="196" lengthAdjust="spacingAndGlyphs">캐스트</text>
+          <text class="logo-b" x="66" y="172" textLength="304" lengthAdjust="spacingAndGlyphs">스트라이크</text>
+        </g>
+      </svg>
+      <p>던지고, 뛰어들고, 스킬로 끌어올려라</p>
+    </div>
+    <div class="menu glass">
+      <button type="button" class="btn primary big" id="btn-start" data-testid="btn-start">낚시 시작</button>
+      <div class="row">
+        <button type="button" class="btn" id="btn-dex" data-testid="btn-dex">도감</button>
+        <button type="button" class="btn" id="btn-shop" data-testid="btn-shop">장비 강화</button>
+      </div>
+      <dl class="stats" id="title-stats"></dl>
+      <div class="menu-foot"><span id="version"></span><button type="button" class="link-btn" id="btn-reset">기록 초기화</button></div>
+    </div>
+  </section>
+
+  <section class="screen page" id="screen-spots" data-testid="screen-spots" hidden><div class="page-in spots" id="spot-list"></div></section>
+
+  <section class="screen" id="screen-fishing" data-testid="screen-fishing" hidden>
+    <div class="hud" data-testid="hud">
+      <div class="info">
+        <div class="dist glass"><span>거리</span><output data-testid="distance-readout" id="distance">0.0m</output></div>
+        <div class="target glass" data-testid="hud-hp">
+          <div class="target-top"><strong data-testid="fish-name" id="fish-name"></strong><em class="grade" id="fish-grade" hidden></em></div>
+          <div class="hp" data-testid="fish-stamina" id="fish-hp" role="progressbar" aria-label="물고기 HP" aria-valuemin="0" aria-valuemax="100"><i class="ghost" id="hp-ghost"></i><i class="fill" data-testid="fish-hp-fill" id="hp-fill"></i><b id="hp-text"></b></div>
+        </div>
+      </div>
+
+      <div class="slot" id="slot">
+        <div class="counter" data-testid="counter-prompt" id="counter" role="status" hidden>
+          <svg viewBox="0 0 120 100" aria-hidden="true"><path d="M54 6L10 50l44 44h20L30 50 74 6z"/><path d="M94 6L50 50l44 44h20L70 50l44-44z" opacity=".55"/></svg>
+          <b></b><small></small><i class="time"></i>
+        </div>
+        <div class="pop" id="pop" aria-hidden="true"></div>
+        <div class="flare counter-banner" data-testid="counter-banner" id="counter-banner" role="status" hidden><b>COUNTER!</b><span></span></div>
+        <div class="flare combo-banner" data-testid="combo-banner" id="combo-banner" role="status" hidden><b></b><span></span></div>
+        <div class="fail glass" id="banner" role="status" hidden><b></b><span></span></div>
+        <p class="hint" id="hint"></p>
+      </div>
+      <div class="bite" data-testid="bite-indicator" id="bite" hidden>!</div>
+
+      <div class="mana"><span>마나</span><div class="bar"><i data-testid="mana-fill" id="mana-fill"></i></div><b id="mana-num">0</b></div>
+      <div class="cards" id="cards"></div>
+
+      <div class="controls" id="controls">
+        <button type="button" class="btn pull" data-testid="btn-left" id="btn-left" aria-label="왼쪽으로 당기기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4L7 12l9 8z"/></svg></button>
+        <div class="dial" id="dial">
+          <div class="gauge">
+            <div class="arc" id="cast-gauge" data-testid="cast-gauge" role="img" aria-label="캐스팅 파워 게이지">
+              <svg viewBox="0 0 264 106" aria-hidden="true"><path class="ring track" pathLength="100"/><path class="ring good" id="zone-good" pathLength="100"/><path class="ring perfect" data-testid="cast-zone-perfect" id="zone-perfect" pathLength="100"/><path class="ring ticks" pathLength="100"/>
+                <g class="needle" id="cast-needle"><path d="M132 2l7 15-7 13-7-13z"/></g></svg>
+              <div class="read"><b id="cast-read">퍼펙트를 노려요</b></div>
+            </div>
+            <div class="arc" id="tension-arc" data-testid="tension-arc" role="meter" aria-label="텐션" aria-valuemin="0" aria-valuemax="100" hidden>
+              <svg viewBox="0 0 264 106" aria-hidden="true"><path class="ring track" pathLength="100"/><path class="ring slack" id="zone-slack" pathLength="100"/><path class="ring over" id="zone-over" pathLength="100"/><path class="ring safe" id="zone-safe" pathLength="100"/><path class="ring sweet" id="zone-sweet" pathLength="100"/><path class="ring ticks" pathLength="100"/><path class="ring value" id="tension-value" pathLength="100"/>
+                <g class="needle" id="tension-needle"><g class="sparks"><circle cx="132" cy="12" r="2.600"/><circle cx="132" cy="12" r="1.800"/><circle cx="132" cy="12" r="2.200"/><circle cx="132" cy="12" r="1.600"/><circle cx="132" cy="12" r="2.400"/><circle cx="132" cy="12" r="1.800"/><circle cx="132" cy="12" r="2"/></g><path d="M132 2l7 15-7 13-7-13z"/></g></svg>
+              <div class="read"><small>텐션</small><b id="tension-num">0</b><div class="tension" data-testid="tension-bar" id="tension-bar"><i data-testid="tension-fill" id="tension-fill"></i></div></div>
+            </div>
+          </div>
+          <button type="button" class="act cast" data-testid="btn-cast" id="btn-cast">캐스팅</button>
+          <button type="button" class="act hook" data-testid="btn-hook" id="btn-hook" hidden>챔질!</button>
+          <button type="button" class="act reel" data-testid="btn-reel" id="btn-reel" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15"/><circle class="dot" cx="24" cy="14.500" r="2.600"/><circle class="dot" cx="15.800" cy="28.800" r="2.600"/><circle class="dot" cx="32.200" cy="28.800" r="2.600"/><path d="M24 24L41 7"/><circle class="dot" cx="41.500" cy="6.500" r="5"/><circle class="hub" cx="24" cy="24" r="4.600"/></svg>
+            <span><b>릴 감기</b><small>좌우로 밀면 당기기</small></span>
+          </button>
+        </div>
+        <button type="button" class="btn pull" data-testid="btn-right" id="btn-right" aria-label="오른쪽으로 당기기" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l9 8-9 8z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen page" id="screen-dex" data-testid="screen-dex" hidden><div class="page-in" id="dex-body"></div></section>
+  <section class="screen page" id="screen-shop" data-testid="screen-shop" hidden><div class="page-in" id="shop-body"></div></section>
+
+  <div class="cutin" id="cutin" data-testid="cutin" aria-hidden="true" hidden>
+    <div class="cutin-band">
+      <div class="cutin-lines"></div>
+      <div class="cutin-motif" id="cutin-motif"></div>
+      <div class="cutin-face" id="cutin-face"></div>
+      <div class="cutin-text"><span id="cutin-who"></span><strong id="cutin-name" data-testid="cutin-name"></strong></div>
+    </div>
+  </div>
+
+  <div class="toast glass" id="toast" data-testid="toast" role="status" hidden></div>
+</div>
+
+<dialog class="modal show" id="modal-result" data-testid="screen-result" aria-labelledby="result-name">
+  <div class="sheet" data-testid="result-card" id="result-card">
+    <div class="tank" id="tank-result" data-testid="result-showcase"><b class="stamp" id="result-stamp"></b><small>밀어서 돌려 보기</small></div>
+    <div class="sheet-body glass">
+      <em class="grade" data-testid="result-grade" id="result-grade"></em>
+      <h2 data-testid="result-name" id="result-name"></h2>
+      <p class="desc" id="result-desc"></p>
+      <div class="haul"><div><span>크기</span><b data-testid="result-size" id="result-size"></b></div><div><span>보상</span><b class="gold" data-testid="result-gold" id="result-gold"></b></div></div>
+      <p class="bonus" id="result-bonus"></p>
+      <div class="row">
+        <button type="button" class="btn primary" data-testid="btn-result-again" id="btn-result-again">다시 낚시</button>
+        <button type="button" class="btn" data-testid="btn-result-spots" id="btn-result-spots">어장으로</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="modal show" id="modal-dex" data-testid="dex-detail" aria-labelledby="detail-name">
+  <div class="sheet"><div class="tank" id="tank-dex"><small>밀어서 돌려 보기</small></div><div class="sheet-body glass" id="dex-detail"></div></div>
+</dialog>
+
+<dialog class="modal ask" id="modal-reset" data-testid="modal-reset" aria-labelledby="reset-title">
+  <div class="sheet-body glass">
+    <h2 id="reset-title">기록을 모두 지울까요?</h2>
+    <p class="desc">골드, 도감, 강화, 해금한 어장이 처음 상태로 돌아가요. 되돌릴 수 없어요.</p>
+    <div class="row">
+      <button type="button" class="btn" id="btn-reset-no" autofocus>그대로 두기</button>
+      <button type="button" class="btn danger" id="btn-reset-yes" data-testid="btn-reset-confirm">모두 지우기</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="nogl" id="nogl" role="alert" hidden><b>3D 화면을 띄울 수 없어요</b><p>이 브라우저에서 WebGL을 쓸 수 없는 상태예요. 하드웨어 가속을 켜거나 다른 브라우저에서 열어 주세요.</p></div>
+<noscript>이 게임은 자바스크립트가 필요해요.</noscript>
+</body>
+</html>
